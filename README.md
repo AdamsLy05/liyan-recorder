@@ -1,5 +1,7 @@
 # 理砚（自用记录）
 
+> 理砚集 · 作品 01 / [个人网站项目记录](https://adamsly05.github.io/blog/work/liyan-recorder/)
+
 理砚是一套只给自己使用的 Android 记录工具。它不上架、不联云，日常记录存在手机本地；工程里同时保留了桌面端的读取、整理与报告脚本。
 
 > 这是独立的 `com.myai.daily` 工程。另一个名为「理砚助手」的 `com.myai.afterimage` 项目是不同产品，不在本仓库范围内。
