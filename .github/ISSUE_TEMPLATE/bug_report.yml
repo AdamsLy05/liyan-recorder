@@ -1,0 +1,41 @@
+name: Bug report
+description: Report an Android or desktop-side problem
+title: "[Bug] "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: "不要提交真实日记、私人截图、备份文件或签名信息。"
+  - type: dropdown
+    id: target
+    attributes:
+      label: Target
+      options:
+        - Android
+        - Desktop helper
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction
+      description: Use synthetic records and describe the exact steps
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual result
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: "App version, Android version/device or desktop OS"
+  - type: textarea
+    id: data-risk
+    attributes:
+      label: Data-loss or privacy impact
+      description: Does existing local data become missing or leave the device?

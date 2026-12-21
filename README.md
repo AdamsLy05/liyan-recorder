@@ -46,3 +46,11 @@ cd 理砚手机端
 ## 验证状态
 
 完整交付包保留了既有测试报告与多个构建产物。本轮完成了源码、版本、隐私和文档审计；当前工作环境没有 Android SDK/JDK，未把这些历史结果当作本轮重跑结果。
+
+## 开源协议与参与
+
+- 原创源码与项目文档采用 [MIT License](LICENSE)。
+- 第三方库、PySide6 和视觉素材的边界见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+- 提交代码前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。
+- 隐私和数据安全问题请按 [SECURITY.md](SECURITY.md) 私下报告。
+- 变更记录见 [CHANGELOG.md](CHANGELOG.md)。

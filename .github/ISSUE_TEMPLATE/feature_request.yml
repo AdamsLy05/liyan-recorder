@@ -1,0 +1,24 @@
+name: Feature request
+description: Suggest a local-first record or review capability
+title: "[Feature] "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+    validations:
+      required: true
+  - type: textarea
+    id: privacy
+    attributes:
+      label: Data and privacy boundary
+      description: What data is read, stored, exported or sent?
+    validations:
+      required: true
+  - type: textarea
+    id: recovery
+    attributes:
+      label: Migration and failure behavior
+      description: What happens after a partial scan, failed import or app restart?
