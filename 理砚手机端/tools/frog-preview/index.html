@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>奶蛙预览 · 理砚</title>
+<style>
+  :root{--bg:#12141a;--panel:#181c24;--line:#2b313d;--text:#e8ecf3;--text2:#96a1b3;--brand:#3b82f6}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font:13px/1.65 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+  #app{display:flex;gap:22px;padding:22px;align-items:flex-start;flex-wrap:wrap}
+  #panel{width:300px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+  h1{font-size:15px;margin:0 0 6px}
+  .hint{color:var(--text2);font-size:12px;margin:0 0 14px;line-height:1.7}
+  code{background:#232936;border-radius:4px;padding:1px 5px;font-size:12px}
+  .grp{margin-bottom:14px}
+  .grp>b{display:block;font-size:12px;color:var(--text2);margin-bottom:7px;font-weight:600}
+  button{background:#232936;color:var(--text);border:1px solid var(--line);border-radius:8px;
+         padding:6px 10px;margin:0 6px 6px 0;cursor:pointer;font-size:12px;font-family:inherit}
+  button:hover{border-color:#4a5568}
+  button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  label.chk{display:flex;align-items:center;gap:7px;margin:7px 0;cursor:pointer;font-size:12px}
+  input[type=range]{width:100%}
+  #log{margin-top:6px;font-size:12px;color:var(--text2);min-height:60px;
+       background:#12151c;border:1px solid var(--line);border-radius:8px;padding:8px 10px;white-space:pre-line}
+  /* ---------- 手机舞台 ---------- */
+  #stage{position:relative;width:360px;height:780px;overflow:hidden;border-radius:28px;
+         border:7px solid #05070a;background:#000;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+  #room{position:absolute;left:0;right:0;overflow:hidden;background:#000}
+  #room img{width:100%;height:100%;object-fit:cover;object-position:bottom;display:block}
+  #frogWrap{position:absolute;left:50%;transform:translateX(-50%);cursor:pointer}
+  #shadow{position:absolute;left:20%;right:20%;bottom:0;height:14px;border-radius:50%;
+          background:radial-gradient(closest-side,rgba(0,0,0,.22),rgba(0,0,0,0))}
+  #frog{width:100%;height:100%;display:block;transform-origin:50% 100%;pointer-events:none}
+  #mask{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;
+        opacity:0;transition:opacity .15s}
+  #mask.on{opacity:.75}
+  #bar{position:absolute;left:0;right:0;height:56px;display:flex;align-items:center;gap:9px;
+       padding:0 14px;background:#1b1f27;border-top:1px solid var(--line);transition:bottom .28s ease}
+  #bar .box{flex:1;height:40px;border-radius:20px;background:rgba(255,255,255,.06);
+            border:1px solid var(--line);color:var(--text2);display:flex;align-items:center;
+            padding:0 15px;font-size:13px}
+  #bar .send{width:38px;height:38px;border-radius:50%;background:var(--brand);flex:none}
+  #dock{position:absolute;left:0;right:0;height:62px;display:flex;align-items:center;justify-content:center}
+  #dock .pill{background:rgba(27,31,39,.92);border:1px solid var(--line);border-radius:999px;
+              padding:9px 18px;color:var(--text2);font-size:12px}
+  #kbd{position:absolute;left:0;right:0;bottom:0;background:#0d0f14;border-top:1px solid var(--line);display:none}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <h1>奶蛙预览</h1>
+    <p class="hint">
+      动效数学与命中轮廓都是从真机代码<b>导出</b>的（<code>FrogMood</code>/<code>FrogActions</code>/<code>FrogKeying</code>），
+      预览不会走形。<br>
+      改完动效：双击 <code>tools\跑单测.bat</code> → 刷新本页。
+    </p>
+
+    <div class="grp"><b>常态</b>
+      <button data-base="IDLE">发呆</button>
+      <button data-base="LISTENING">倾听</button>
+      <button data-base="THINKING">思考</button>
+    </div>
+
+    <div class="grp"><b>动作</b>
+      <button data-act="LAUGH">大笑</button>
+      <button data-act="SURPRISE">惊讶</button>
+      <button data-act="WAVE">挥手</button>
+      <button data-act="ACK">回应</button>
+    </div>
+
+    <div class="grp"><b>视图</b>
+      <label class="chk"><input type="checkbox" id="kb"> 键盘弹起</label>
+      <label class="chk"><input type="checkbox" id="showMask"> 显示命中区域</label>
+    </div>
+
+    <div class="grp"><b>键盘高度 <span id="kbVal">250</span> px</b>
+      <input type="range" id="kbRange" min="140" max="440" value="250">
+    </div>
+
+    <div id="log"></div>
+  </aside>
+
+  <main>
+    <div id="stage">
+      <div id="room"><img id="roomImg" alt=""></div>
+      <div id="frogWrap">
+        <div id="shadow"></div>
+        <img id="frog" alt="">
+        <canvas id="mask"></canvas>
+      </div>
+      <div id="dock"><div class="pill">主页 · 年轮 · 智询 · 工具 · 我的</div></div>
+      <div id="bar"><div class="box">有什么想问的？</div><div class="send"></div></div>
+      <div id="kbd"></div>
+    </div>
+  </main>
+</div>
+
+<script src="frames.js"></script>
+<script src="stand.js"></script>
+<script>
+(function () {
+  'use strict';
+  var P = window.FROG_PREVIEW;
+  if (!P) { document.getElementById('log').textContent = '加载失败：frames.js 不存在或为空。先双击 tools\\跑单测.bat 导出。'; return; }
+
+  // ---- 与 ChatPage.kt / MilkFrog.kt 对齐的版式常量（只影响"看起来像不像"，不影响动效数学） ----
+  var H = 780, W = 360;
+  var TOP_BAR_H = 64;                                  // 顶部工具条：模式切换 / 带入记录 / 清空
+  var FROG_RATIO = 0.42, INPUT_BAR_H = 64;
+  var NAV_INSET = 24, DOCK_H = 62, DOCK_GAP = 12;
+  var DOCK_INSET = DOCK_H + DOCK_GAP + NAV_INSET;      // 与 MainScreen 的 chatDockInset 同义
+  var FLOOR_INSET = DOCK_INSET + INPUT_BAR_H;          // 地板 = 输入栏静止时的上沿
+  // 房间占满"工具条下沿 → 地板"的整段：不再是一段固定高度的带子（那样房间顶边会与
+  // 工具条同高、且上方留一道硬切边）
+  var ROOM_H = Math.round(H - TOP_BAR_H - FLOOR_INSET);
+  var FROG_H = Math.min(Math.round(FROG_RATIO * H), ROOM_H);
+  var FROG_W = Math.round(FROG_H * 0.75);              // 素材是 3:4
+  var FROG_LIFT = Math.min(Math.max(ROOM_H - FROG_H, 0), 56);   // 最多抬 56dp
+
+  var IMG_DIR = '../../app/src/main/res/drawable-nodpi/';
+  var ART = {
+    stand: 'frog_stand.jpg', blink: 'frog_blink.jpg', talk: 'frog_talk.jpg',
+    wave: 'frog_wave.jpg', surprise: 'frog_surprise.jpg',
+    laugh_a: 'frog_laugh_a.jpg', laugh_b: 'frog_laugh_b.jpg'
+  };
+
+  var elRoom = document.getElementById('room');
+  var elFrogWrap = document.getElementById('frogWrap');
+  var elFrog = document.getElementById('frog');
+  var elMask = document.getElementById('mask');
+  var elBar = document.getElementById('bar');
+  var elKbd = document.getElementById('kbd');
+  var elDock = document.getElementById('dock');
+  var elLog = document.getElementById('log');
+  var roomImg = document.getElementById('roomImg');
+
+  roomImg.src = IMG_DIR + 'room_bg.jpg';
+  elRoom.style.height = ROOM_H + 'px';
+  elRoom.style.bottom = FLOOR_INSET + 'px';
+  elFrogWrap.style.height = FROG_H + 'px';
+  elFrogWrap.style.width = FROG_W + 'px';
+  elFrogWrap.style.bottom = (FLOOR_INSET + FROG_LIFT) + 'px';
+  elDock.style.bottom = NAV_INSET + 'px';
+  elBar.style.bottom = DOCK_INSET + 'px';
+
+  // ---- 命中轮廓 ----
+  //
+  // 【为什么在浏览器里算】轮廓来自站立帧的 alpha，而 file:// 直开时普通 <img>
+  // 会污染 canvas（getImageData 直接抛错），所以站立帧由导出脚本以 data: URI 内联
+  // （stand.js）—— data: URI 不污染 canvas。算法与 logic/FrogKeying.kt 逐条对应：
+  // flood-fill 去白底 → 3×3 均值柔化 → 降采样成占用网格。
+  var sil = null, cells = null;
+
+  function buildSilhouette(img) {
+    var DEC = 840;                                   // 与真机解码后同量级（inSampleSize=2）
+    var w = DEC, h = Math.round(DEC * img.height / img.width);
+    var cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    var ctx = cv.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0, w, h);
+    var d = ctx.getImageData(0, 0, w, h).data;
+
+    var n = w * h;
+    function nearWhite(i) {
+      var o = i * 4;
+      return d[o] >= 236 && d[o + 1] >= 236 && d[o + 2] >= 236;
+    }
+
+    // flood-fill：只有与图像边缘相连的近白区域才算背景
+    var bg = new Uint8Array(n), q = new Int32Array(n), head = 0, tail = 0;
+    function push(i) { if (!bg[i]) { bg[i] = 1; q[tail++] = i; } }
+    var x, y;
+    for (x = 0; x < w; x++) {
+      if (nearWhite(x)) push(x);
+      var bot = (h - 1) * w + x; if (nearWhite(bot)) push(bot);
+    }
+    for (y = 1; y < h - 1; y++) {
+      var lf = y * w; if (nearWhite(lf)) push(lf);
+      var rt = lf + w - 1; if (nearWhite(rt)) push(rt);
+    }
+    while (head < tail) {
+      var i = q[head++], ix = i % w;
+      if (ix > 0 && nearWhite(i - 1)) push(i - 1);
+      if (ix < w - 1 && nearWhite(i + 1)) push(i + 1);
+      if (i >= w && nearWhite(i - w)) push(i - w);
+      if (i < n - w && nearWhite(i + w)) push(i + w);
+    }
+
+    var hard = new Uint8Array(n);
+    for (var k = 0; k < n; k++) hard[k] = bg[k] ? 0 : 255;
+
+    // 3×3 均值柔化（与 Kotlin 侧一致，去毛边）
+    var soft = new Uint8Array(n);
+    for (y = 0; y < h; y++) {
+      var y0 = y > 0 ? y - 1 : 0, y1 = y < h - 1 ? y + 1 : h - 1;
+      for (x = 0; x < w; x++) {
+        var x0 = x > 0 ? x - 1 : 0, x1 = x < w - 1 ? x + 1 : w - 1;
+        var sum = 0;
+        for (var yy = y0; yy <= y1; yy++) {
+          var row = yy * w;
+          for (var xx = x0; xx <= x1; xx++) sum += hard[row + xx];
+        }
+        soft[y * w + x] = sum / ((y1 - y0 + 1) * (x1 - x0 + 1));
+      }
+    }
+
+    // 降采样成占用网格 + 本体的紧致包围盒
+    var cols = 40, rows = Math.max(1, Math.round(cols * h / w));
+    var out = new Uint8Array(cols * rows);
+    var minX = cols, minY = rows, maxX = -1, maxY = -1;
+    for (var ry = 0; ry < rows; ry++) {
+      for (var rx = 0; rx < cols; rx++) {
+        var sx = Math.min(w - 1, Math.floor(rx * w / cols));
+        var sy = Math.min(h - 1, Math.floor(ry * h / rows));
+        if (soft[sy * w + sx] >= 110) {
+          out[ry * cols + rx] = 1;
+          if (rx < minX) minX = rx;
+          if (rx > maxX) maxX = rx;
+          if (ry < minY) minY = ry;
+          if (ry > maxY) maxY = ry;
+        }
+      }
+    }
+    if (maxX < 0) return null;
+    return {
+      cols: cols, rows: rows, cells: out,
+      left: (minX + 0.5) / cols, right: (maxX + 0.5) / cols,
+      top: (minY + 0.5) / rows, bottom: (maxY + 0.5) / rows
+    };
+  }
+
+  function occupied(nx, ny) {
+    if (!sil || nx < 0 || nx > 1 || ny < 0 || ny > 1) return false;
+    var cx = Math.min(sil.cols - 1, Math.floor(nx * sil.cols));
+    var cy = Math.min(sil.rows - 1, Math.floor(ny * sil.rows));
+    return sil.cells[cy * sil.cols + cx] === 1;
+  }
+  function partAt(nx, ny) {
+    if (!occupied(nx, ny)) return null;
+    var b = P.partBands;
+    var tx = clamp01((nx - sil.left) / (sil.right - sil.left));
+    var ty = clamp01((ny - sil.top) / (sil.bottom - sil.top));
+    if (ty < b.head) return 'HEAD';
+    if (ty > b.foot) return 'FOOT';
+    if (tx >= b.bellyX0 && tx <= b.bellyX1) return 'BELLY';
+    return 'ARM';
+  }
+  function clamp01(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
+
+  var PART_ACT = { HEAD: 'LAUGH', BELLY: 'SURPRISE', ARM: 'WAVE', FOOT: 'WAVE' };
+  var PART_CN = { HEAD: '头', BELLY: '肚皮', ARM: '手臂', FOOT: '脚' };
+
+  function drawMask() {
+    var c = elMask;
+    c.width = FROG_W; c.height = FROG_H;
+    var ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, FROG_W, FROG_H);
+    if (!sil) return;
+    var cw = FROG_W / sil.cols, ch = FROG_H / sil.rows;
+    var color = { HEAD: 'rgba(255,92,92,.8)', BELLY: 'rgba(92,200,255,.8)',
+                  ARM: 'rgba(120,255,160,.8)', FOOT: 'rgba(255,208,92,.8)' };
+    for (var y = 0; y < sil.rows; y++) {
+      for (var x = 0; x < sil.cols; x++) {
+        if (sil.cells[y * sil.cols + x] !== 1) continue;
+        var part = partAt((x + 0.5) / sil.cols, (y + 0.5) / sil.rows);
+        ctx.fillStyle = color[part] || 'rgba(255,255,255,.6)';
+        ctx.fillRect(x * cw, y * ch, Math.ceil(cw), Math.ceil(ch));
+      }
+    }
+  }
+
+  if (window.FROG_STAND_DATA) {
+    var standImg = new Image();
+    standImg.onload = function () { sil = buildSilhouette(standImg); drawMask(); };
+    standImg.src = window.FROG_STAND_DATA;
+  } else {
+    elLog.textContent = '没有 stand.js，命中区域与点击测试不可用（动效预览不受影响）。';
+  }
+
+  // ---- 播放 ----
+  var FPS = P.fps, STEP = 1000 / FPS;
+  var baseName = 'IDLE', action = null, baseIdx = 0, actIdx = 0, acc = 0, last = performance.now();
+  var curArt = null;
+
+  function pickArt(f) {
+    var pose = P.poses[f.p];
+    if (pose === 'WAVE') return 'wave';
+    if (pose === 'SURPRISE') return 'surprise';
+    if (pose === 'LAUGH') return f.m > 0.92 ? 'laugh_b' : 'laugh_a';
+    if (f.e < 0.45) return 'blink';
+    if (f.m > 0.55) return 'talk';
+    return 'stand';
+  }
+
+  function render(f) {
+    var art = pickArt(f);
+    if (art !== curArt) { curArt = art; elFrog.src = IMG_DIR + ART[art]; }
+    var sx = f.s * (1 - f.q * 0.7), sy = f.s * (1 + f.q);
+    var rot = f.r + f.t * 8;
+    elFrog.style.transform = 'translateY(' + (f.y * FROG_H).toFixed(2) + 'px) rotate(' +
+      rot.toFixed(2) + 'deg) scale(' + sx.toFixed(4) + ',' + sy.toFixed(4) + ')';
+  }
+
+  var reader = document.getElementById('log');
+  function describe(f) {
+    var visible = kbOn ? Math.max(0, Math.min(1, (FLOOR_INSET + FROG_H - barTop()) / FROG_H)) : 1;
+    reader.textContent =
+      '姿态 ' + P.poses[f.p] + (action ? '（动作 ' + action + '）' : '（常态 ' + baseName + '）') + '\n' +
+      '挤压 ' + f.q.toFixed(3) + '　缩放 ' + f.s.toFixed(3) + '　旋转 ' + f.r.toFixed(2) + '°\n' +
+      '位移 ' + f.y.toFixed(3) + '　眼 ' + f.e.toFixed(2) + '　嘴 ' + f.m.toFixed(2) + '\n' +
+      '键盘弹起时奶蛙可见比例 ' + (visible * 100).toFixed(0) + '%' +
+      (kbOn ? '（输入栏上沿 ' + barTop() + 'px）' : '（键盘未弹起，全部可见）');
+  }
+
+  function loop(now) {
+    var dt = Math.min(120, now - last);
+    last = now;
+    acc += dt;
+    while (acc >= STEP) {
+      acc -= STEP;
+      if (action) {
+        actIdx++;
+        if (actIdx >= P.frames[action].length) { action = null; actIdx = 0; }
+      } else {
+        baseIdx = (baseIdx + 1) % P.frames[baseName].length;
+      }
+    }
+    var f = action ? P.frames[action][actIdx] : P.frames[baseName][baseIdx];
+    render(f);
+    describe(f);
+    requestAnimationFrame(loop);
+  }
+
+  function playAction(name) {
+    if (!P.frames[name]) return;
+    action = name; actIdx = 0;
+    if (name === 'LAUGH') { try { laughAudio.currentTime = 0; laughAudio.play(); } catch (e) {} }
+    markButtons();
+  }
+  var laughAudio = new Audio('../../app/src/main/res/raw/frog_laugh.wav');
+  laughAudio.volume = 0.9;
+
+  // ---- 点击部位（走与真机同一条命中链路） ----
+  elFrogWrap.addEventListener('pointerdown', function (e) {
+    var r = elFrogWrap.getBoundingClientRect();
+    var nx = (e.clientX - r.left) / r.width;
+    var ny = (e.clientY - r.top) / r.height;
+    var part = partAt(nx, ny);
+    if (!part) {
+      reader.textContent = '点在空气上（' + (nx * 100).toFixed(0) + '%, ' + (ny * 100).toFixed(0) +
+        '%）→ 不触发任何动作\n（上一版这里会误判成"点了头"，正是要修的 bug）';
+      return;
+    }
+    reader.textContent = '点中「' + PART_CN[part] + '」→ ' + PART_ACT[part];
+    playAction(PART_ACT[part]);
+  });
+
+  // ---- 控件 ----
+  function markButtons() {
+    document.querySelectorAll('[data-base]').forEach(function (b) {
+      b.classList.toggle('on', !action && b.dataset.base === baseName);
+    });
+    document.querySelectorAll('[data-act]').forEach(function (b) {
+      b.classList.toggle('on', b.dataset.act === action);
+    });
+  }
+  document.querySelectorAll('[data-base]').forEach(function (b) {
+    b.addEventListener('click', function () { action = null; actIdx = 0; baseIdx = 0; baseName = b.dataset.base; markButtons(); });
+  });
+  document.querySelectorAll('[data-act]').forEach(function (b) {
+    b.addEventListener('click', function () { playAction(b.dataset.act); });
+  });
+
+  var kbOn = false;
+  var kbPx = 250;
+  var elKb = document.getElementById('kb');
+  var elKbRange = document.getElementById('kbRange');
+  var elKbVal = document.getElementById('kbVal');
+
+  function barTop() { return (kbOn ? kbPx : DOCK_INSET) + 56; }
+
+  function applyKeyboard() {
+    if (kbOn) {
+      elKb.style.display = 'block';
+      elKb.style.height = kbPx + 'px';
+      // 画点"键"让观感更像键盘
+      var rows = Math.max(3, Math.round(kbPx / 58));
+      var html = '';
+      for (var i = 0; i < rows * 8; i++) html += '<div style="position:absolute;left:' +
+        (8 + (i % 8) * 43) + 'px;top:' + (8 + Math.floor(i / 8) * 56) + 'px;width:37px;height:44px;' +
+        'background:#222833;border-radius:6px"></div>';
+      elKb.innerHTML = html;
+      elBar.style.bottom = kbPx + 'px';
+      elDock.style.display = 'none';
+    } else {
+      elKb.style.display = 'none';
+      elBar.style.bottom = DOCK_INSET + 'px';
+      elDock.style.display = 'flex';
+    }
+  }
+
+  document.getElementById('kb').addEventListener('change', function (e) {
+    kbOn = e.target.checked; applyKeyboard();
+  });
+  document.getElementById('showMask').addEventListener('change', function (e) {
+    elMask.classList.toggle('on', e.target.checked);
+  });
+  elKbRange.addEventListener('input', function (e) {
+    kbPx = parseInt(e.target.value, 10); elKbVal.textContent = kbPx; applyKeyboard();
+  });
+
+  applyKeyboard();
+  markButtons();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

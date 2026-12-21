@@ -1,0 +1,10 @@
+﻿{
+    "api_key":  "",
+    "base_url":  "https://api.deepseek.com/chat/completions",
+    "model":  "deepseek-flash",
+    "theme":  "night",
+    "adb_path":  "",
+    "remote_dir":  "/sdcard/Documents/理砚/",
+    "temperature":  0.9,
+    "_author":  "李炎 (AdamsLy)"
+}
